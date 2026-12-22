@@ -4,13 +4,30 @@ VocabStream runs inside the root Next.js application. Static lesson JSON in `pub
 
 ## Prepared English audio
 
-The word, example sentence, and review buttons play prepared M4A files from `public/vocabstream/audio/v2`. The clip ID is based on the exact word and example plus the voice settings, so a changed reading gets a new file. Repeated readings share one asset. Old saved review text without an asset falls back to browser speech. No OpenAI key is sent to the browser or used when a learner clicks Play.
+The word, example and review buttons play prepared M4A files from `public/vocabstream/audio/v2`. If an older saved reading has no matching clip, playback falls back to browser speech synthesis. Playback and builds never send text to OpenAI or require an OpenAI key.
 
-From the repository root, `python3 scripts/generate-vocabstream-audio.py` reports coverage without spending money. After installing FFmpeg (or `imageio-ffmpeg`) and setting `OPENAI_API_KEY` locally, run `python3 scripts/generate-vocabstream-audio.py --generate --limit 3` to make a small sample, then `python3 scripts/generate-vocabstream-audio.py --generate` to resume the catalog. The script can read the existing ignored `api/speakwise/.env` when the environment variable is absent. `--convert-only` converts existing provider MP3s without API requests. It keeps completed M4A files across interrupted runs and removes each source MP3 only after successful conversion.
+The [local generator](../../scripts/generate-vocabstream-audio.py) uses `gpt-realtime-2.1-mini` and the `marin` voice over the [OpenAI Realtime API](https://developers.openai.com/api/docs/guides/realtime-conversations). It requests one reading per missing clip, collects 24 kHz mono PCM and converts it to 40 kbps AAC in an M4A container. Review new clips for wording and pronunciation before publishing, especially questions, homographs and specialist terms.
 
-The current generator uses `gpt-4o-mini-tts` with the `marin` voice and makes one provider request per missing reading. This model family is deprecated; the prepared assets remain playable, but the generator must move to a supported model before the announced January 2027 shutdown. See the [OpenAI deprecation notice](https://developers.openai.com/api/docs/deprecations). Audio generation is an explicit local maintenance step, never a build or learner-facing API call. Listen to representative clips, especially homographs and specialist terms, before publishing changed batches.
+The v2 filenames are stable. In [audio-config.json](audio-config.json), `clipIdSeed` stores the 64-bit FNV-1a state after the original settings prefix. Both the browser and Python continue hashing the trimmed word, a NUL byte and the trimmed example in UTF-8. Changing either text produces a new URL. Generator settings only affect future recordings. Keep the seed fixed and use a new version directory for a deliberate full re-recording.
 
-The 2026-10-04 catalog has 4,937 prepared 40 kbps AAC files totaling 116,982,103 bytes (about 112 MiB). This restores the first AAC encoding and avoids the extra 24 kbps re-encoding that degraded speech quality. The full app source is about 137 MB. Vercel's documented 100 MB Hobby source limit applies to CLI uploads; this project deploys from Git. A Git-integrated preview build should be checked before publishing further audio changes. The build runs `npm run vocabstream:audio` to reject missing or damaged clips and leftover source MP3s. The generated files are committed assets and do not depend on a running speech service.
+From the repository root, run these offline checks with Python 3.13 and Node 22.18–22.x.
+
+```sh
+python3 scripts/generate-vocabstream-audio.py --check
+python3 -B scripts/test_vocabstream_audio.py
+npm run vocabstream:audio
+```
+
+To generate missing clips, use a local Python environment with `websockets==15.0.1` (included in the SpeakWise requirements) and FFmpeg on PATH or `imageio-ffmpeg`. The conversion test skips when FFmpeg is unavailable. Set `OPENAI_API_KEY` locally or use the existing ignored `api/speakwise/.env`. Only `--generate` allows paid requests.
+
+```sh
+python3 scripts/generate-vocabstream-audio.py --generate --limit 3
+python3 scripts/generate-vocabstream-audio.py --generate
+```
+
+The generator skips valid M4A files. It saves a WAV only after a complete response and removes it after successful conversion. Use `--convert-only` to resume from saved WAV or older MP3 files without a key. The build runs `npm run vocabstream:audio` to check browser URLs, M4A structure and leftover source or temporary files.
+
+The 2026-10-04 catalog has 4,937 committed clips totaling 116,982,103 bytes (about 112 MiB). It retains the first 40 kbps AAC encoding because a second pass at 24 kbps degraded speech quality. The full app source was about 137 MB, above the 100 MB Hobby CLI upload limit documented at that time. This project deploys from Git. Check a Git-integrated preview build before publishing audio changes.
 
 ## Curriculum and stable identity
 

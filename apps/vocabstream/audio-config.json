@@ -1,6 +1,7 @@
 {
   "version": "v2",
-  "model": "gpt-4o-mini-tts",
+  "clipIdSeed": "0x24d96948cbfee5a5",
+  "model": "gpt-realtime-2.1-mini",
   "voice": "marin",
   "speed": 0.95,
   "instructions": "Read the vocabulary expression, pause briefly, then read its example sentence. Use clear, natural American English at a comfortable language-learning pace. Say only the supplied text, without adding or changing words.",

@@ -91,7 +91,7 @@ The Next.js app acts as a host shell. Each product under `apps/*` owns its local
 - **Frontend:** Next.js 15, React 18, TypeScript, Tailwind CSS, deployed on Vercel.
 - **Backend:** FastAPI, Uvicorn, Python, and the OpenAI API, deployed on Render.
 - **Data:** Supabase Auth/PostgreSQL for profiles, progress, mistakes, SpeakWise sessions/memory and VidMatch catalog/history, plus the static JSON VocabStream corpus.
-- **AI:** OpenAI chat completions for tutoring flows and OpenAI text-to-speech for generated audio.
+- **AI:** SpeakWise uses OpenAI Chat Completions for tutoring and Realtime for speech. VocabStream plays [prepared audio](apps/vocabstream/README.md#prepared-english-audio) and uses Realtime only when a maintainer generates new clips locally.
 - **External APIs:** YouTube Data API for VidMatch ingestion.
 - **Platform Ops:** Vercel Analytics, `next-sitemap`, Vercel cron, Render health checks, and Supabase row-level security.
 

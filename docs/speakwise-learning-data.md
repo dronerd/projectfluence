@@ -31,7 +31,7 @@ For an already linked, deliberately selected staging project, the existing migra
 | Vercel Next server | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-only database access after verifying the request's actual user. Never expose the service key through a public environment variable. |
 | Vercel Next server | `SUPABASE_ANON_KEY` or the existing public anon-key fallback | Auth token verification against the same project's `/auth/v1/user`. |
 | Render Python | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | The same project, with each request's exact user JWT for storage and retrieval. Render does not require a service-role key. |
-| Render Python | `OPENAI_API_KEY`, optional `OPENAI_CHAT_MODEL`, optional `OPENAI_TTS_MODEL` | Server-side tutoring, scripts, source coverage processing, and existing speech. |
+| Render Python | `OPENAI_API_KEY` and optional `OPENAI_CHAT_MODEL`, `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIBE_MODEL` | Server-side tutoring, scripts, source coverage processing, live voice, read-aloud and transcription. |
 | Render Python | `SPEAKWISE_CORS_ORIGINS` | Exact allowed Vercel/custom-domain origins, including any deliberate staging frontend. |
 
 The browser sends its current bearer token to both applications. A model action never carries a trusted user identity. Next verifies the token before selecting a user ID for a privileged call; Render verifies it and uses RLS plus explicit owner filters.

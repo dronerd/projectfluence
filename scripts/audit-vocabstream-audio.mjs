@@ -1,19 +1,11 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { vocabularyAudioUrl } from '../apps/vocabstream/src/pages/speech.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const config = JSON.parse(readFileSync(path.join(root, 'apps/vocabstream/audio-config.json'), 'utf8'));
 const dataRoot = path.join(root, 'public/vocabstream/data');
 const audioRoot = path.join(root, 'public/vocabstream/audio', config.version);
-const version = `${config.version}|${config.model}|${config.voice}|${config.speed}|${config.instructions}|`;
-
-function clipId(word, example) {
-  let value = 0xcbf29ce484222325n;
-  for (const byte of Buffer.from(`${version}${word.trim()}\0${example.trim()}`, 'utf8')) {
-    value = ((value ^ BigInt(byte)) * 0x100000001b3n) & 0xffffffffffffffffn;
-  }
-  return value.toString(16).padStart(16, '0');
-}
 
 function validM4a(file) {
   let data;
@@ -40,17 +32,16 @@ for (const category of readdirSync(dataRoot)) {
       const word = String(item.word ?? '').trim();
       const example = String(item.example ?? '').trim();
       if (!word) continue;
-      const id = clipId(word, example);
-      const old = expected.get(id);
+      const url = vocabularyAudioUrl(word, example);
+      const old = expected.get(url);
       if (old && old !== `${word}\0${example}`) throw new Error(`Audio ID collision in ${category}/${filename}`);
-      expected.set(id, `${word}\0${example}`);
+      expected.set(url, `${word}\0${example}`);
     }
   }
 }
 
-const missing = [...expected.keys()].filter(id => !validM4a(path.join(audioRoot, `${id}.${config.extension}`)));
-let sourceMp3s = 0;
-try { sourceMp3s = readdirSync(audioRoot).filter(name => name.endsWith('.mp3')).length; } catch { /* All files will be reported missing. */ }
-console.log(`${expected.size} unique readings; ${missing.length} missing or invalid ${config.extension} files; ${sourceMp3s} source MP3s`);
-if (missing.length) console.error(`First missing IDs: ${missing.slice(0, 5).join(', ')}`);
-if (missing.length || sourceMp3s) process.exitCode = 1;
+const missing = [...expected.keys()].filter(url => !validM4a(path.join(root, 'public', url)));
+const sourceFiles = readdirSync(audioRoot).filter(name => /\.(mp3|wav|tmp|tmp\.m4a)$/.test(name)).length;
+console.log(`${expected.size} unique readings; ${missing.length} missing or invalid ${config.extension} files; ${sourceFiles} leftover source or temporary files`);
+if (missing.length) console.error(`First missing URLs: ${missing.slice(0, 5).join(', ')}`);
+if (missing.length || sourceFiles) process.exitCode = 1;

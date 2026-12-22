@@ -5,12 +5,13 @@ let activeUtterance: SpeechSynthesisUtterance | null = null;
 let activeAudio: HTMLAudioElement | null = null;
 let playbackVersion = 0;
 
-const audioVersion = `${audioConfig.version}|${audioConfig.model}|${audioConfig.voice}|${audioConfig.speed}|${audioConfig.instructions}|`;
+// The v2 seed includes the original settings prefix. Changing generator models must keep existing URLs.
+const clipIdSeed = BigInt(audioConfig.clipIdSeed);
 
 /** Must match scripts/generate-vocabstream-audio.py, including UTF-8 and the NUL separator. */
 export function vocabularyAudioUrl(word: string, example = "") {
-  let value = 0xcbf29ce484222325n;
-  const bytes = new TextEncoder().encode(`${audioVersion}${word.trim()}\0${example.trim()}`);
+  let value = clipIdSeed;
+  const bytes = new TextEncoder().encode(`${word.trim()}\0${example.trim()}`);
   for (const byte of bytes) value = ((value ^ BigInt(byte)) * 0x100000001b3n) & 0xffffffffffffffffn;
   return `/vocabstream/audio/${audioConfig.version}/${value.toString(16).padStart(16, "0")}.${audioConfig.extension}`;
 }
